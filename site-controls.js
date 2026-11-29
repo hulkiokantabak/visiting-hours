@@ -1,4 +1,4 @@
-/* Local reading controls. No requests, tracking, synthesis or prose changes. */
+/* Local reading controls and an optional bilingual entry-page count. */
 (() => {
   'use strict';
   const key = 'visiting-hours-playback-speed';
@@ -85,4 +85,20 @@
   });
   desktop.addEventListener('change', changeLayout);
   changeLayout();
+})();
+
+// Count only the public bilingual landing page. Do not send the actual
+// browser URL, referrer, reading choices, preferences, or player activity.
+(() => {
+  'use strict';
+  const { origin, pathname } = window.location;
+  if (origin !== 'https://hulkiokantabak.github.io' ||
+      (pathname !== '/visiting-hours/' && pathname !== '/visiting-hours/index.html')) return;
+  const privateMode = navigator.globalPrivacyControl || navigator.webdriver ||
+    [navigator.doNotTrack, navigator.msDoNotTrack, window.doNotTrack].some(value =>
+      ['1', 'yes', 'true'].includes(String(value).toLowerCase()));
+  if (privateMode) return;
+  const pixel = new Image(1, 1);
+  pixel.referrerPolicy = 'no-referrer';
+  pixel.src = 'https://hulkiokantabak.goatcounter.com/count?p=%2Fvisiting-hours%2F';
 })();
